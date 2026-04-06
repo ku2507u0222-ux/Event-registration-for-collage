@@ -43,6 +43,28 @@
     <div class="stat-box s4"><div class="stat-num a">∞</div><div class="stat-lbl">Cloud Scale</div></div>
   </div>
 
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- NAME SEARCH PANEL -->
+  <!-- ══════════════════════════════════════════════ -->
+  <div class="panel search-panel">
+    <div class="panel-header">
+      <div class="panel-icon icon-amber">🔍</div>
+      <div class="panel-title">Registration Lookup</div>
+      <div class="panel-line" style="background:linear-gradient(90deg,rgba(255,183,0,.2),transparent);"></div>
+    </div>
+    <div class="panel-body">
+      <p class="search-desc">// Search by student name to view their registration details and check total registrations</p>
+      <div class="search-row">
+        <div class="search-input-wrap">
+          <span class="search-prefix">&gt;_</span>
+          <input class="finput search-finput" id="searchName" type="text" placeholder="Enter student name to lookup..."/>
+        </div>
+        <button class="search-btn" id="searchBtn">SEARCH</button>
+      </div>
+      <div class="search-result" id="searchResult"></div>
+    </div>
+  </div>
+
   <!-- FORM -->
   <div id="formWrapper">
 
@@ -132,30 +154,61 @@
       </div>
       <div class="panel-body">
         <div class="events-grid">
+
           <div class="ecard" data-ev="Tech Fest 2025">
             <div class="ecard-top"><div class="ecard-emoji ec1">💻</div><div class="sel-ring"><svg class="tick" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4l3 3 5-5" stroke="#030712" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
             <div class="ecard-name">Tech Fest</div><div class="ecard-date">MAR 15 // 2025</div><div class="ecard-tag tag-c">TECH</div>
+            <div class="seat-info">
+              <div class="seat-bar"><div class="seat-bar-fill"></div></div>
+              <div class="seat-meta"><span class="seat-text">loading...</span><span class="seat-left">—</span></div>
+            </div>
           </div>
+
           <div class="ecard" data-ev="Cultural Night">
             <div class="ecard-top"><div class="ecard-emoji ec2">🎭</div><div class="sel-ring"><svg class="tick" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4l3 3 5-5" stroke="#030712" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
             <div class="ecard-name">Cultural Night</div><div class="ecard-date">MAR 22 // 2025</div><div class="ecard-tag tag-p">CULTURE</div>
+            <div class="seat-info">
+              <div class="seat-bar"><div class="seat-bar-fill"></div></div>
+              <div class="seat-meta"><span class="seat-text">loading...</span><span class="seat-left">—</span></div>
+            </div>
           </div>
+
           <div class="ecard" data-ev="AI Workshop">
             <div class="ecard-top"><div class="ecard-emoji ec3">🤖</div><div class="sel-ring"><svg class="tick" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4l3 3 5-5" stroke="#030712" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
             <div class="ecard-name">AI Workshop</div><div class="ecard-date">APR 02 // 2025</div><div class="ecard-tag tag-v">AI/ML</div>
+            <div class="seat-info">
+              <div class="seat-bar"><div class="seat-bar-fill"></div></div>
+              <div class="seat-meta"><span class="seat-text">loading...</span><span class="seat-left">—</span></div>
+            </div>
           </div>
+
           <div class="ecard" data-ev="Sports Day">
             <div class="ecard-top"><div class="ecard-emoji ec4">🏆</div><div class="sel-ring"><svg class="tick" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4l3 3 5-5" stroke="#030712" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
             <div class="ecard-name">Sports Day</div><div class="ecard-date">APR 10 // 2025</div><div class="ecard-tag tag-g">SPORTS</div>
+            <div class="seat-info">
+              <div class="seat-bar"><div class="seat-bar-fill"></div></div>
+              <div class="seat-meta"><span class="seat-text">loading...</span><span class="seat-left">—</span></div>
+            </div>
           </div>
+
           <div class="ecard" data-ev="Hackathon 24H">
             <div class="ecard-top"><div class="ecard-emoji ec5">⚡</div><div class="sel-ring"><svg class="tick" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4l3 3 5-5" stroke="#030712" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
             <div class="ecard-name">Hackathon</div><div class="ecard-date">APR 18 // 2025</div><div class="ecard-tag tag-a">24HR</div>
+            <div class="seat-info">
+              <div class="seat-bar"><div class="seat-bar-fill"></div></div>
+              <div class="seat-meta"><span class="seat-text">loading...</span><span class="seat-left">—</span></div>
+            </div>
           </div>
+
           <div class="ecard" data-ev="Photography Contest">
             <div class="ecard-top"><div class="ecard-emoji ec6">📷</div><div class="sel-ring"><svg class="tick" width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4l3 3 5-5" stroke="#030712" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
             <div class="ecard-name">Photography</div><div class="ecard-date">APR 25 // 2025</div><div class="ecard-tag tag-o">ART</div>
+            <div class="seat-info">
+              <div class="seat-bar"><div class="seat-bar-fill"></div></div>
+              <div class="seat-meta"><span class="seat-text">loading...</span><span class="seat-left">—</span></div>
+            </div>
           </div>
+
         </div>
         <span class="ferr" id="errEvent" style="margin-bottom:10px;">// select one event node</span>
         <div class="divider"></div>

@@ -9,6 +9,16 @@ const firebaseConfig = {
   measurementId: "G-8BQFKPN4ZP"
 };
 
+/* ── EVENT SEAT CONFIG ── */
+const EVENT_TOTAL_SEATS = {
+  "Tech Fest 2025": 100,
+  "Cultural Night": 150,
+  "AI Workshop": 60,
+  "Sports Day": 200,
+  "Hackathon 24H": 80,
+  "Photography Contest": 50
+};
+
 /* ── INIT ── */
 firebase.initializeApp(firebaseConfig);
 const db        = firebase.firestore();
@@ -23,6 +33,55 @@ fbStatusEl.style.color = 'var(--green)';
 db.collection("registrations").get()
   .then(snap => { document.getElementById('regCount').textContent = snap.size; })
   .catch(()  => { document.getElementById('regCount').textContent = '—'; });
+
+/* ── LOAD SEAT COUNTS ── */
+async function loadSeatData() {
+  try {
+    const snap = await db.collection("registrations").get();
+    const counts = {};
+    snap.forEach(doc => {
+      const ev = doc.data().eventName;
+      if (ev) counts[ev] = (counts[ev] || 0) + 1;
+    });
+
+    // Update each event card with seat info
+    document.querySelectorAll('.ecard').forEach(card => {
+      const ev = card.dataset.ev;
+      const total = EVENT_TOTAL_SEATS[ev] || 100;
+      const registered = counts[ev] || 0;
+      const left = total - registered;
+      const pct = Math.round((registered / total) * 100);
+
+      const seatEl = card.querySelector('.seat-info');
+      if (seatEl) {
+        const barFill = seatEl.querySelector('.seat-bar-fill');
+        const seatText = seatEl.querySelector('.seat-text');
+        const seatLeft = seatEl.querySelector('.seat-left');
+
+        barFill.style.width = Math.min(pct, 100) + '%';
+        if (pct >= 90)       barFill.classList.add('bar-red');
+        else if (pct >= 60)  barFill.classList.add('bar-amber');
+        else                 barFill.classList.add('bar-green');
+
+        seatText.textContent = `${registered}/${total} filled`;
+        if (left <= 0) {
+          seatLeft.textContent = 'FULL';
+          seatLeft.classList.add('seat-full');
+          card.classList.add('event-full');
+        } else if (left <= 10) {
+          seatLeft.textContent = `${left} left!`;
+          seatLeft.classList.add('seat-low');
+        } else {
+          seatLeft.textContent = `${left} left`;
+        }
+      }
+    });
+  } catch (err) {
+    console.error('Seat load error:', err);
+  }
+}
+
+loadSeatData();
 
 /* ── CLOCK ── */
 setInterval(() => {
@@ -52,12 +111,115 @@ document.querySelectorAll('.ypill').forEach(p => {
 
 document.querySelectorAll('.ecard').forEach(c => {
   c.addEventListener('click', () => {
+    if (c.classList.contains('event-full')) return;
     document.querySelectorAll('.ecard').forEach(x => x.classList.remove('sel'));
     c.classList.add('sel');
     selEvent = c.dataset.ev;
     document.getElementById('errEvent').style.display = 'none';
   });
 });
+
+/* ── NAME SEARCH ── */
+const searchInput  = document.getElementById('searchName');
+const searchBtn    = document.getElementById('searchBtn');
+const searchResult = document.getElementById('searchResult');
+
+async function performSearch() {
+  const query = searchInput.value.trim();
+  if (!query || query.length < 2) {
+    searchResult.innerHTML = `<div class="sr-msg sr-warn">// enter at least 2 characters</div>`;
+    searchResult.style.display = 'block';
+    return;
+  }
+
+  searchBtn.disabled = true;
+  searchBtn.textContent = 'SCANNING...';
+  searchResult.innerHTML = `<div class="sr-msg sr-loading"><span class="sr-spin">◌</span> Querying Firestore...</div>`;
+  searchResult.style.display = 'block';
+
+  try {
+    // Search by firstName + lastName combinations
+    const [snapFirst, snapFull] = await Promise.all([
+      db.collection("registrations")
+        .where("firstName", ">=", query)
+        .where("firstName", "<=", query + '\uf8ff')
+        .get(),
+      db.collection("registrations")
+        .where("fullName", ">=", query)
+        .where("fullName", "<=", query + '\uf8ff')
+        .get()
+    ]);
+
+    // Merge and deduplicate
+    const seen = new Set();
+    const results = [];
+    [...snapFirst.docs, ...snapFull.docs].forEach(doc => {
+      if (!seen.has(doc.id)) {
+        seen.add(doc.id);
+        results.push({ id: doc.id, ...doc.data() });
+      }
+    });
+
+    if (results.length === 0) {
+      searchResult.innerHTML = `
+        <div class="sr-header">
+          <span class="sr-icon">🔍</span>
+          <span>Search results for "<strong>${escHtml(query)}</strong>"</span>
+        </div>
+        <div class="sr-msg sr-empty">// no records found matching "${escHtml(query)}"</div>`;
+      return;
+    }
+
+    // Count total registrations
+    const totalSnap = await db.collection("registrations").get();
+
+    let html = `
+      <div class="sr-header">
+        <span class="sr-icon">✓</span>
+        <span>${results.length} record${results.length > 1 ? 's' : ''} found for "<strong>${escHtml(query)}</strong>"</span>
+        <span class="sr-total-badge">TOTAL REGISTRATIONS: ${totalSnap.size}</span>
+      </div>
+      <div class="sr-list">`;
+
+    results.forEach((r, i) => {
+      const ts = r.registeredAt ? new Date(r.registeredAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : 'N/A';
+      html += `
+        <div class="sr-card" style="animation-delay:${i * 60}ms">
+          <div class="sr-card-top">
+            <div class="sr-avatar">${(r.firstName || '?')[0].toUpperCase()}</div>
+            <div class="sr-info">
+              <div class="sr-name">${escHtml(r.fullName || r.firstName + ' ' + r.lastName)}</div>
+              <div class="sr-email">${escHtml(r.email || '')}</div>
+            </div>
+            <div class="sr-event-badge">${escHtml(r.eventName || 'N/A')}</div>
+          </div>
+          <div class="sr-card-meta">
+            <span class="sr-meta-item">🆔 ${escHtml(r.studentId || 'N/A')}</span>
+            <span class="sr-meta-item">🎓 ${escHtml(r.department || 'N/A')} / ${escHtml(r.year || '')}</span>
+            <span class="sr-meta-item">🕐 ${ts}</span>
+          </div>
+          <div class="sr-docid">DOC-${r.id.slice(0,8).toUpperCase()}</div>
+        </div>`;
+    });
+
+    html += `</div>`;
+    searchResult.innerHTML = html;
+
+  } catch (err) {
+    searchResult.innerHTML = `<div class="sr-msg sr-error">// error: ${escHtml(err.message)}</div>`;
+    console.error(err);
+  } finally {
+    searchBtn.disabled = false;
+    searchBtn.textContent = 'SEARCH';
+  }
+}
+
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+searchBtn.addEventListener('click', performSearch);
+searchInput.addEventListener('keydown', e => { if (e.key === 'Enter') performSearch(); });
 
 /* ── VALIDATE ── */
 function validate() {
@@ -111,6 +273,9 @@ async function handleSubmit() {
     /* Refresh count */
     const snap = await db.collection("registrations").get();
     document.getElementById('regCount').textContent = snap.size;
+
+    /* Refresh seat data */
+    loadSeatData();
 
     /* Show success */
     document.getElementById('formWrapper').style.display   = 'none';
